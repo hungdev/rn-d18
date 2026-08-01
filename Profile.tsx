@@ -1,6 +1,7 @@
 import { Text, View, TouchableOpacity, ScrollView, Image } from "react-native";
 import React from "react";
 import IonIcons from "@react-native-vector-icons/ionicons";
+import { useNavigation } from "@react-navigation/native";
 import SafeScreen from "./SafeScreen";
 
 const menus = [
@@ -13,6 +14,15 @@ const menus = [
 ];
 
 export default function Profile() {
+  const navigation = useNavigation<any>();
+
+  const handleLogout = () => {
+    navigation.getParent()?.getParent()?.reset({
+      index: 0,
+      routes: [{ name: "Login" }],
+    });
+  };
+
   return (
     <SafeScreen>
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 120 }}>
@@ -30,6 +40,7 @@ export default function Profile() {
       {menus.map((menu) => (
         <TouchableOpacity
           key={menu.id}
+          onPress={menu.title === "Logout" ? handleLogout : undefined}
           style={{ flexDirection: "row", alignItems: "center", backgroundColor: "#F2F2F2", borderRadius: 15, padding: 15, marginBottom: 12 }}
         >
           <IonIcons name={menu.icon as "person-outline"} size={22} color="black" />

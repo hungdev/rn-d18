@@ -3,6 +3,7 @@ import { NavigationContainer, getFocusedRouteNameFromRoute } from "@react-naviga
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator, BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import Login from "./Login";
 import Home from "./Home";
 import Detail from "./Detail";
 import Cart from "./Cart";
@@ -10,6 +11,7 @@ import Favorite from "./Favorite";
 import Profile from "./Profile";
 import CustomTabBar from "./CustomTabBar";
 
+const RootStack = createNativeStackNavigator();
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
@@ -50,7 +52,10 @@ export default function AppNavigator() {
   return (
     <SafeAreaProvider>
       <NavigationContainer>
-        <MainTabs />
+        <RootStack.Navigator screenOptions={{ headerShown: false }}>
+          <RootStack.Screen name="Login" component={Login} />
+          <RootStack.Screen name="MainTabs" component={MainTabs} />
+        </RootStack.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>
   );
