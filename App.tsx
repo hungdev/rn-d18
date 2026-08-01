@@ -1,6 +1,6 @@
 import React from "react";
-import Favorite from "./Favorite";
+import AppNavigator from "./AppNavigator";
 
 export default function App() {
-  return <Favorite />;
+  return <AppNavigator />;
 }

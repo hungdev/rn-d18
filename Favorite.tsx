@@ -1,6 +1,8 @@
 import { Text, View, TouchableOpacity, FlatList, Image } from "react-native";
 import React, { useState } from "react";
 import IonIcons from "@react-native-vector-icons/ionicons";
+import { useNavigation } from "@react-navigation/native";
+import SafeScreen from "./SafeScreen";
 
 const favorites = [
   { id: 1, name: "T-Shirt Hathem", price: "$9.00", image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&q=80" },
@@ -22,10 +24,22 @@ const favorites = [
 ];
 
 export default function Favorite() {
+  const navigation = useNavigation<any>();
   const [viewMode, setViewMode] = useState("grid");
 
+  const goToDetail = (item: (typeof favorites)[0]) => {
+    navigation.navigate("Home", {
+      screen: "Detail",
+      params: {
+        name: item.name,
+        price: item.price,
+        image: item.image,
+      },
+    });
+  };
+
   const renderItem = ({ item }: { item: (typeof favorites)[0] }) => (
-    <View style={{ width: viewMode === "grid" ? "48%" : "100%", marginBottom: 20 }}>
+    <TouchableOpacity onPress={() => goToDetail(item)} style={{ width: viewMode === "grid" ? "48%" : "100%", marginBottom: 20 }}>
       <View style={{ borderRadius: 15, height: viewMode === "grid" ? 180 : 220, overflow: "hidden" }}>
         <Image source={{ uri: item.image }} style={{ width: "100%", height: viewMode === "grid" ? 180 : 220 }} />
         <TouchableOpacity style={{ position: "absolute", top: 10, right: 10 }}>
@@ -35,29 +49,27 @@ export default function Favorite() {
       <Text style={{ marginTop: 10, fontWeight: "bold" }}>{item.name}</Text>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 5 }}>
         <Text style={{ fontWeight: "bold" }}>{item.price}</Text>
-        <TouchableOpacity style={{ backgroundColor: "#A2FF63", padding: 8, borderRadius: 20 }}>
+        <TouchableOpacity onPress={() => goToDetail(item)} style={{ backgroundColor: "#A2FF63", padding: 8, borderRadius: 20 }}>
           <IonIcons name="arrow-up" size={16} color="black" />
         </TouchableOpacity>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 
   return (
-    <FlatList
+    <SafeScreen>
+      <FlatList
       data={favorites}
       key={viewMode}
       keyExtractor={(item) => item.id.toString()}
       numColumns={viewMode === "grid" ? 2 : 1}
       columnWrapperStyle={viewMode === "grid" ? { justifyContent: "space-between" } : undefined}
-      contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
+      contentContainerStyle={{ padding: 20, paddingBottom: 120 }}
       renderItem={renderItem}
       ListHeaderComponent={
         <View>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 40 }}>
-            <TouchableOpacity style={{ borderWidth: 1, borderRadius: 20, padding: 10 }}>
-              <IonIcons name="arrow-back" size={24} color="black" />
-            </TouchableOpacity>
-            <Text style={{ fontSize: 18, fontWeight: "bold" }}>Favorites</Text>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+            <Text style={{ fontSize: 22, fontWeight: "bold" }}>Favorites</Text>
             <View style={{ flexDirection: "row", backgroundColor: "#F2F2F2", borderRadius: 20, padding: 5 }}>
               <TouchableOpacity
                 onPress={() => setViewMode("grid")}
@@ -83,7 +95,7 @@ export default function Favorite() {
           </View>
 
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 20 }}>
-            <Text style={{ fontSize: 18, fontWeight: "bold" }}>List</Text>
+            <Text style={{ fontSize: 16, fontWeight: "bold" }}>List</Text>
             <Text style={{ color: "gray" }}>170 Product</Text>
           </View>
 
@@ -91,5 +103,6 @@ export default function Favorite() {
         </View>
       }
     />
+    </SafeScreen>
   );
 }

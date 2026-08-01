@@ -1,6 +1,8 @@
 import { Text, View, TextInput, TouchableOpacity, ScrollView, FlatList, Image } from "react-native";
 import React, { useState } from "react";
 import IonIcons from "@react-native-vector-icons/ionicons";
+import { useNavigation } from "@react-navigation/native";
+import SafeScreen from "./SafeScreen";
 
 const categories = ["All", "T-Shirt", "Jacket", "Shoes", "Jeans"];
 
@@ -24,11 +26,20 @@ const products = [
 ];
 
 export default function Home() {
+  const navigation = useNavigation<any>();
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
 
+  const goToDetail = (item: (typeof products)[0]) => {
+    navigation.navigate("Detail", {
+      name: item.name,
+      price: item.price,
+      image: item.image,
+    });
+  };
+
   const renderItem = ({ item }: { item: (typeof products)[0] }) => (
-    <View style={{ width: "48%", marginBottom: 20 }}>
+    <TouchableOpacity onPress={() => goToDetail(item)} style={{ width: "48%", marginBottom: 20 }}>
       <View style={{ borderRadius: 15, height: 180, overflow: "hidden" }}>
         <Image source={{ uri: item.image }} style={{ width: "100%", height: 180 }} />
         <TouchableOpacity style={{ position: "absolute", top: 10, right: 10 }}>
@@ -38,30 +49,31 @@ export default function Home() {
       <Text style={{ marginTop: 10, fontWeight: "bold" }}>{item.name}</Text>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 5 }}>
         <Text style={{ fontWeight: "bold" }}>{item.price}</Text>
-        <TouchableOpacity style={{ backgroundColor: "#A2FF63", padding: 8, borderRadius: 20 }}>
+        <TouchableOpacity onPress={() => goToDetail(item)} style={{ backgroundColor: "#A2FF63", padding: 8, borderRadius: 20 }}>
           <IonIcons name="arrow-up" size={16} color="black" />
         </TouchableOpacity>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 
   return (
-    <FlatList
+    <SafeScreen>
+      <FlatList
       data={products}
       keyExtractor={(item) => item.id.toString()}
       numColumns={2}
       columnWrapperStyle={{ justifyContent: "space-between" }}
-      contentContainerStyle={{ padding: 20, paddingBottom: 40 }}
+      contentContainerStyle={{ padding: 20, paddingBottom: 120 }}
       renderItem={renderItem}
       ListHeaderComponent={
         <View>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 40 }}>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
             <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <Text style={{ marginRight: 10 }}>Icon</Text>
-              <Text style={{ fontSize: 20, fontWeight: "bold" }}>Shopnest</Text>
+              <IonIcons name="bag-handle" size={28} color="black" />
+              <Text style={{ fontSize: 20, fontWeight: "bold", marginLeft: 10 }}>Shopnest</Text>
             </View>
             <View style={{ flexDirection: "row" }}>
-              <TouchableOpacity style={{ borderWidth: 1, borderRadius: 20, padding: 8, marginRight: 10 }}>
+              <TouchableOpacity onPress={() => navigation.getParent()?.navigate("Orders")} style={{ borderWidth: 1, borderRadius: 20, padding: 8, marginRight: 10 }}>
                 <IonIcons name="cart-outline" size={24} color="black" />
               </TouchableOpacity>
               <TouchableOpacity style={{ borderWidth: 1, borderRadius: 20, padding: 8 }}>
@@ -73,12 +85,7 @@ export default function Home() {
           <View style={{ flexDirection: "row", marginTop: 20, alignItems: "center" }}>
             <View style={{ flex: 1, flexDirection: "row", alignItems: "center", backgroundColor: "#F2F2F2", borderRadius: 20, paddingHorizontal: 15, paddingVertical: 10 }}>
               <IonIcons name="search" size={20} color="gray" />
-              <TextInput
-                style={{ flex: 1, marginLeft: 10 }}
-                placeholder="Explore Fashion"
-                value={search}
-                onChangeText={setSearch}
-              />
+              <TextInput style={{ flex: 1, marginLeft: 10 }} placeholder="Explore Fashion" value={search} onChangeText={setSearch} />
             </View>
             <TouchableOpacity style={{ backgroundColor: "#A2FF63", padding: 12, borderRadius: 15, marginLeft: 10 }}>
               <IonIcons name="options-outline" size={24} color="black" />
@@ -118,5 +125,6 @@ export default function Home() {
         </View>
       }
     />
+    </SafeScreen>
   );
 }

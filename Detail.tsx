@@ -1,10 +1,12 @@
 import { Text, View, TouchableOpacity, ScrollView, FlatList, Image } from "react-native";
 import React, { useState } from "react";
 import IonIcons from "@react-native-vector-icons/ionicons";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import SafeScreen from "./SafeScreen";
 
 const sizes = ["S", "M", "L", "XL", "XXL"];
 
-const images = [
+const defaultImages = [
   { id: 1, image: "https://images.unsplash.com/photo-1576566588028-4145f87912f7?w=400&q=80" },
   { id: 2, image: "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=400&q=80" },
   { id: 3, image: "https://images.unsplash.com/photo-1485968579580-b093cad31456?w=400&q=80" },
@@ -31,11 +33,29 @@ const reviews = [
 ];
 
 export default function Detail() {
+  const navigation = useNavigation<any>();
+  const route = useRoute<any>();
+  const params = route.params || {};
+
+  const productName = params.name || "Knitted Clothes Women";
+  const productPrice = params.price || "$12.00";
+  const productImage = params.image || defaultImages[0].image;
+
+  const images = params.image
+    ? [
+        { id: 1, image: params.image },
+        ...defaultImages
+          .filter((item) => item.image !== params.image)
+          .slice(0, 3)
+          .map((item, index) => ({ id: index + 2, image: item.image })),
+      ]
+    : defaultImages;
+
   const [selectedImage, setSelectedImage] = useState(1);
   const [selectedSize, setSelectedSize] = useState("M");
   const [quantity, setQuantity] = useState(1);
 
-  const mainImage = images.find((img) => img.id === selectedImage)?.image || images[0].image;
+  const mainImage = images.find((img) => img.id === selectedImage)?.image || productImage;
 
   const renderThumbnail = ({ item }: { item: (typeof images)[0] }) => (
     <TouchableOpacity
@@ -77,10 +97,11 @@ export default function Detail() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: "white" }}>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 160 }}>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 40 }}>
-          <TouchableOpacity style={{ backgroundColor: "#F2F2F2", padding: 10, borderRadius: 20 }}>
+    <SafeScreen>
+      <View style={{ flex: 1, backgroundColor: "white" }}>
+      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 180 }}>
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={{ backgroundColor: "#F2F2F2", padding: 10, borderRadius: 20 }}>
             <IonIcons name="arrow-back" size={24} color="black" />
           </TouchableOpacity>
           <Text style={{ fontSize: 18, fontWeight: "bold" }}>Detail Product</Text>
@@ -103,14 +124,14 @@ export default function Detail() {
         <Text style={{ color: "green", marginTop: 20, fontWeight: "bold" }}>Best Seller</Text>
 
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 5 }}>
-          <Text style={{ fontSize: 22, fontWeight: "bold", flex: 1 }}>Knitted Clothes Women</Text>
+          <Text style={{ fontSize: 22, fontWeight: "bold", flex: 1 }}>{productName}</Text>
           <TouchableOpacity>
             <IonIcons name="heart" size={24} color="red" />
           </TouchableOpacity>
         </View>
 
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 10 }}>
-          <Text style={{ fontSize: 24, fontWeight: "bold" }}>$12.00</Text>
+          <Text style={{ fontSize: 24, fontWeight: "bold" }}>{productPrice}</Text>
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             <IonIcons name="star" size={18} color="#FFD700" />
             <Text style={{ marginLeft: 5, fontWeight: "bold" }}>5.0</Text>
@@ -194,14 +215,15 @@ export default function Detail() {
         </View>
 
         <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <TouchableOpacity style={{ borderWidth: 1, borderColor: "black", padding: 15, borderRadius: 30, marginRight: 15 }}>
+          <TouchableOpacity onPress={() => navigation.getParent()?.navigate("Orders")} style={{ borderWidth: 1, borderColor: "black", padding: 15, borderRadius: 30, marginRight: 15 }}>
             <IonIcons name="cart-outline" size={24} color="black" />
           </TouchableOpacity>
-          <TouchableOpacity style={{ flex: 1, backgroundColor: "#A2FF63", padding: 18, borderRadius: 30 }}>
+          <TouchableOpacity onPress={() => navigation.getParent()?.navigate("Orders")} style={{ flex: 1, backgroundColor: "#A2FF63", padding: 18, borderRadius: 30 }}>
             <Text style={{ textAlign: "center", fontWeight: "bold", fontSize: 16 }}>Buy Now</Text>
           </TouchableOpacity>
         </View>
       </View>
     </View>
+    </SafeScreen>
   );
 }
