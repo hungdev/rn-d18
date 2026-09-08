@@ -3,6 +3,8 @@ import React, { useState } from "react";
 import IonIcons from "@react-native-vector-icons/ionicons";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import SafeScreen from "./SafeScreen";
+import { useDispatch } from "react-redux";
+import { addProduct } from "./store/productSlice";
 
 const sizes = ["S", "M", "L", "XL", "XXL"];
 
@@ -36,6 +38,7 @@ export default function Detail() {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const params = route.params || {};
+  const dispatch = useDispatch();
 
   const productName = params.name || "Knitted Clothes Women";
   const productPrice = params.price || "$12.00";
@@ -56,6 +59,11 @@ export default function Detail() {
   const [quantity, setQuantity] = useState(1);
 
   const mainImage = images.find((img) => img.id === selectedImage)?.image || productImage;
+
+  const onAddToCart = () => {
+    dispatch(addProduct(params));
+    navigation.getParent()?.navigate("Orders");
+  };
 
   const renderThumbnail = ({ item }: { item: (typeof images)[0] }) => (
     <TouchableOpacity
@@ -99,131 +107,116 @@ export default function Detail() {
   return (
     <SafeScreen>
       <View style={{ flex: 1, backgroundColor: "white" }}>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 180 }}>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={{ backgroundColor: "#F2F2F2", padding: 10, borderRadius: 20 }}>
-            <IonIcons name="arrow-back" size={24} color="black" />
-          </TouchableOpacity>
-          <Text style={{ fontSize: 18, fontWeight: "bold" }}>Detail Product</Text>
-          <TouchableOpacity style={{ backgroundColor: "#F2F2F2", padding: 10, borderRadius: 20 }}>
-            <IonIcons name="ellipsis-horizontal" size={24} color="black" />
-          </TouchableOpacity>
-        </View>
-
-        <Image source={{ uri: mainImage }} style={{ width: "100%", height: 300, borderRadius: 20, marginTop: 20 }} />
-
-        <FlatList
-          data={images}
-          keyExtractor={(item) => item.id.toString()}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          renderItem={renderThumbnail}
-          style={{ marginTop: 15 }}
-        />
-
-        <Text style={{ color: "green", marginTop: 20, fontWeight: "bold" }}>Best Seller</Text>
-
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 5 }}>
-          <Text style={{ fontSize: 22, fontWeight: "bold", flex: 1 }}>{productName}</Text>
-          <TouchableOpacity>
-            <IonIcons name="heart" size={24} color="red" />
-          </TouchableOpacity>
-        </View>
-
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 10 }}>
-          <Text style={{ fontSize: 24, fontWeight: "bold" }}>{productPrice}</Text>
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <IonIcons name="star" size={18} color="#FFD700" />
-            <Text style={{ marginLeft: 5, fontWeight: "bold" }}>5.0</Text>
-          </View>
-        </View>
-
-        <Text style={{ marginTop: 15, color: "gray", lineHeight: 22 }}>
-          Experience ultimate comfort and style with our premium knitted shirt. Crafted from high-quality materials, this versatile piece combines softness with durability. Perfect for casual outings or relaxed office wear. Sho...
-        </Text>
-
-        <View style={{ flexDirection: "row", marginTop: 20 }}>
-          {sizes.map((size) => (
-            <TouchableOpacity
-              key={size}
-              onPress={() => setSelectedSize(size)}
-              style={{
-                borderWidth: 1,
-                borderColor: selectedSize === size ? "black" : "gray",
-                backgroundColor: selectedSize === size ? "black" : "white",
-                paddingHorizontal: 18,
-                paddingVertical: 10,
-                borderRadius: 10,
-                marginRight: 10,
-              }}
-            >
-              <Text style={{ color: selectedSize === size ? "white" : "black", fontWeight: "bold" }}>{size}</Text>
+        <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 180 }}>
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+            <TouchableOpacity onPress={() => navigation.goBack()} style={{ backgroundColor: "#F2F2F2", padding: 10, borderRadius: 20 }}>
+              <IonIcons name="arrow-back" size={24} color="black" />
             </TouchableOpacity>
-          ))}
-        </View>
-
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 30 }}>
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <Text style={{ fontSize: 18, fontWeight: "bold", marginRight: 10 }}>Reviews</Text>
-            <IonIcons name="star" size={16} color="#FFD700" />
-            <Text style={{ marginLeft: 5, fontWeight: "bold" }}>5.0</Text>
-          </View>
-          <TouchableOpacity style={{ flexDirection: "row", alignItems: "center" }}>
-            <Text style={{ fontWeight: "bold" }}>View All</Text>
-            <IonIcons name="arrow-forward" size={16} color="black" />
-          </TouchableOpacity>
-        </View>
-
-        <FlatList
-          data={reviews}
-          keyExtractor={(item) => item.id.toString()}
-          renderItem={renderReview}
-          scrollEnabled={false}
-          style={{ marginTop: 15 }}
-        />
-      </ScrollView>
-
-      <View
-        style={{
-          position: "absolute",
-          bottom: 0,
-          left: 0,
-          right: 0,
-          backgroundColor: "white",
-          padding: 20,
-          borderTopWidth: 1,
-          borderTopColor: "#F2F2F2",
-        }}
-      >
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 15 }}>
-          <Text style={{ fontWeight: "bold" }}>Buy Item :</Text>
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <TouchableOpacity
-              onPress={() => setQuantity(quantity > 1 ? quantity - 1 : 1)}
-              style={{ borderWidth: 1, borderColor: "gray", paddingHorizontal: 15, paddingVertical: 8, borderRadius: 10 }}
-            >
-              <Text style={{ fontSize: 18, fontWeight: "bold" }}>-</Text>
-            </TouchableOpacity>
-            <Text style={{ marginHorizontal: 20, fontSize: 18, fontWeight: "bold" }}>{quantity}</Text>
-            <TouchableOpacity
-              onPress={() => setQuantity(quantity + 1)}
-              style={{ borderWidth: 1, borderColor: "gray", paddingHorizontal: 15, paddingVertical: 8, borderRadius: 10 }}
-            >
-              <Text style={{ fontSize: 18, fontWeight: "bold" }}>+</Text>
+            <Text style={{ fontSize: 18, fontWeight: "bold" }}>Detail Product</Text>
+            <TouchableOpacity style={{ backgroundColor: "#F2F2F2", padding: 10, borderRadius: 20 }}>
+              <IonIcons name="ellipsis-horizontal" size={24} color="black" />
             </TouchableOpacity>
           </View>
-        </View>
 
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <TouchableOpacity onPress={() => navigation.getParent()?.navigate("Orders")} style={{ borderWidth: 1, borderColor: "black", padding: 15, borderRadius: 30, marginRight: 15 }}>
-            <IonIcons name="cart-outline" size={24} color="black" />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => navigation.getParent()?.navigate("Orders")} style={{ flex: 1, backgroundColor: "#A2FF63", padding: 18, borderRadius: 30 }}>
-            <Text style={{ textAlign: "center", fontWeight: "bold", fontSize: 16 }}>Buy Now</Text>
-          </TouchableOpacity>
+          <Image source={{ uri: mainImage }} style={{ width: "100%", height: 300, borderRadius: 20, marginTop: 20 }} />
+
+          <FlatList data={images} keyExtractor={(item) => item.id.toString()} horizontal showsHorizontalScrollIndicator={false} renderItem={renderThumbnail} style={{ marginTop: 15 }} />
+
+          <Text style={{ color: "green", marginTop: 20, fontWeight: "bold" }}>Best Seller</Text>
+
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 5 }}>
+            <Text style={{ fontSize: 22, fontWeight: "bold", flex: 1 }}>{productName}</Text>
+            <TouchableOpacity>
+              <IonIcons name="heart" size={24} color="red" />
+            </TouchableOpacity>
+          </View>
+
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 10 }}>
+            <Text style={{ fontSize: 24, fontWeight: "bold" }}>{productPrice}</Text>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <IonIcons name="star" size={18} color="#FFD700" />
+              <Text style={{ marginLeft: 5, fontWeight: "bold" }}>5.0</Text>
+            </View>
+          </View>
+
+          <Text style={{ marginTop: 15, color: "gray", lineHeight: 22 }}>
+            Experience ultimate comfort and style with our premium knitted shirt. Crafted from high-quality materials, this versatile piece combines softness with durability. Perfect for casual
+            outings or relaxed office wear. Sho...
+          </Text>
+
+          <View style={{ flexDirection: "row", marginTop: 20 }}>
+            {sizes.map((size) => (
+              <TouchableOpacity
+                key={size}
+                onPress={() => setSelectedSize(size)}
+                style={{
+                  borderWidth: 1,
+                  borderColor: selectedSize === size ? "black" : "gray",
+                  backgroundColor: selectedSize === size ? "black" : "white",
+                  paddingHorizontal: 18,
+                  paddingVertical: 10,
+                  borderRadius: 10,
+                  marginRight: 10,
+                }}
+              >
+                <Text style={{ color: selectedSize === size ? "white" : "black", fontWeight: "bold" }}>{size}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 30 }}>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <Text style={{ fontSize: 18, fontWeight: "bold", marginRight: 10 }}>Reviews</Text>
+              <IonIcons name="star" size={16} color="#FFD700" />
+              <Text style={{ marginLeft: 5, fontWeight: "bold" }}>5.0</Text>
+            </View>
+            <TouchableOpacity style={{ flexDirection: "row", alignItems: "center" }}>
+              <Text style={{ fontWeight: "bold" }}>View All</Text>
+              <IonIcons name="arrow-forward" size={16} color="black" />
+            </TouchableOpacity>
+          </View>
+
+          <FlatList data={reviews} keyExtractor={(item) => item.id.toString()} renderItem={renderReview} scrollEnabled={false} style={{ marginTop: 15 }} />
+        </ScrollView>
+
+        <View
+          style={{
+            position: "absolute",
+            bottom: 0,
+            left: 0,
+            right: 0,
+            backgroundColor: "white",
+            padding: 20,
+            borderTopWidth: 1,
+            borderTopColor: "#F2F2F2",
+          }}
+        >
+          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 15 }}>
+            <Text style={{ fontWeight: "bold" }}>Buy Item :</Text>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <TouchableOpacity
+                onPress={() => setQuantity(quantity > 1 ? quantity - 1 : 1)}
+                style={{ borderWidth: 1, borderColor: "gray", paddingHorizontal: 15, paddingVertical: 8, borderRadius: 10 }}
+              >
+                <Text style={{ fontSize: 18, fontWeight: "bold" }}>-</Text>
+              </TouchableOpacity>
+              <Text style={{ marginHorizontal: 20, fontSize: 18, fontWeight: "bold" }}>{quantity}</Text>
+              <TouchableOpacity onPress={() => setQuantity(quantity + 1)} style={{ borderWidth: 1, borderColor: "gray", paddingHorizontal: 15, paddingVertical: 8, borderRadius: 10 }}>
+                <Text style={{ fontSize: 18, fontWeight: "bold" }}>+</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <TouchableOpacity onPress={onAddToCart} style={{ borderWidth: 1, borderColor: "black", padding: 15, borderRadius: 30, marginRight: 15 }}>
+              <IonIcons name="cart-outline" size={24} color="black" />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => navigation.getParent()?.navigate("Orders")} style={{ flex: 1, backgroundColor: "#A2FF63", padding: 18, borderRadius: 30 }}>
+              <Text style={{ textAlign: "center", fontWeight: "bold", fontSize: 16 }}>Buy Now</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
-    </View>
     </SafeScreen>
   );
 }

@@ -32,6 +32,7 @@ export default function Home() {
 
   const goToDetail = (item: (typeof products)[0]) => {
     navigation.navigate("Detail", {
+      id: item.id,
       name: item.name,
       price: item.price,
       image: item.image,
@@ -59,72 +60,72 @@ export default function Home() {
   return (
     <SafeScreen>
       <FlatList
-      data={products}
-      keyExtractor={(item) => item.id.toString()}
-      numColumns={2}
-      columnWrapperStyle={{ justifyContent: "space-between" }}
-      contentContainerStyle={{ padding: 20, paddingBottom: 120 }}
-      renderItem={renderItem}
-      ListHeaderComponent={
-        <View>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-            <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <IonIcons name="bag-handle" size={28} color="black" />
-              <Text style={{ fontSize: 20, fontWeight: "bold", marginLeft: 10 }}>Shopnest</Text>
+        data={products}
+        keyExtractor={(item) => item.id.toString()}
+        numColumns={2}
+        columnWrapperStyle={{ justifyContent: "space-between" }}
+        contentContainerStyle={{ padding: 20, paddingBottom: 120 }}
+        renderItem={renderItem}
+        ListHeaderComponent={
+          <View>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <IonIcons name="bag-handle" size={28} color="black" />
+                <Text style={{ fontSize: 20, fontWeight: "bold", marginLeft: 10 }}>Shopnest</Text>
+              </View>
+              <View style={{ flexDirection: "row" }}>
+                <TouchableOpacity onPress={() => navigation.getParent()?.navigate("Orders")} style={{ borderWidth: 1, borderRadius: 20, padding: 8, marginRight: 10 }}>
+                  <IonIcons name="cart-outline" size={24} color="black" />
+                </TouchableOpacity>
+                <TouchableOpacity style={{ borderWidth: 1, borderRadius: 20, padding: 8 }}>
+                  <IonIcons name="notifications-outline" size={24} color="black" />
+                </TouchableOpacity>
+              </View>
             </View>
-            <View style={{ flexDirection: "row" }}>
-              <TouchableOpacity onPress={() => navigation.getParent()?.navigate("Orders")} style={{ borderWidth: 1, borderRadius: 20, padding: 8, marginRight: 10 }}>
-                <IonIcons name="cart-outline" size={24} color="black" />
-              </TouchableOpacity>
-              <TouchableOpacity style={{ borderWidth: 1, borderRadius: 20, padding: 8 }}>
-                <IonIcons name="notifications-outline" size={24} color="black" />
+
+            <View style={{ flexDirection: "row", marginTop: 20, alignItems: "center" }}>
+              <View style={{ flex: 1, flexDirection: "row", alignItems: "center", backgroundColor: "#F2F2F2", borderRadius: 20, paddingHorizontal: 15, paddingVertical: 10 }}>
+                <IonIcons name="search" size={20} color="gray" />
+                <TextInput style={{ flex: 1, marginLeft: 10 }} placeholder="Explore Fashion" value={search} onChangeText={setSearch} />
+              </View>
+              <TouchableOpacity style={{ backgroundColor: "#A2FF63", padding: 12, borderRadius: 15, marginLeft: 10 }}>
+                <IonIcons name="options-outline" size={24} color="black" />
               </TouchableOpacity>
             </View>
+
+            <View style={{ backgroundColor: "black", borderRadius: 20, marginTop: 20, flexDirection: "row", overflow: "hidden", padding: 20 }}>
+              <View style={{ flex: 1, justifyContent: "center" }}>
+                <Text style={{ color: "white", fontSize: 18, fontWeight: "bold" }}>Get your special sale up to 50%</Text>
+                <TouchableOpacity style={{ backgroundColor: "#A2FF63", padding: 10, borderRadius: 20, marginTop: 15, flexDirection: "row", alignItems: "center", alignSelf: "flex-start" }}>
+                  <Text style={{ fontWeight: "bold", marginRight: 10 }}>Shop Now</Text>
+                  <IonIcons name="arrow-up" size={16} color="black" />
+                </TouchableOpacity>
+              </View>
+              <Image source={{ uri: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80" }} style={{ width: 100, height: 120, borderRadius: 10 }} />
+            </View>
+
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 20 }}>
+              {categories.map((category) => (
+                <TouchableOpacity
+                  key={category}
+                  onPress={() => setSelectedCategory(category)}
+                  style={{
+                    backgroundColor: selectedCategory === category ? "black" : "#F2F2F2",
+                    paddingHorizontal: 20,
+                    paddingVertical: 10,
+                    borderRadius: 20,
+                    marginRight: 10,
+                  }}
+                >
+                  <Text style={{ color: selectedCategory === category ? "white" : "black" }}>{category}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+
+            <View style={{ marginTop: 20 }} />
           </View>
-
-          <View style={{ flexDirection: "row", marginTop: 20, alignItems: "center" }}>
-            <View style={{ flex: 1, flexDirection: "row", alignItems: "center", backgroundColor: "#F2F2F2", borderRadius: 20, paddingHorizontal: 15, paddingVertical: 10 }}>
-              <IonIcons name="search" size={20} color="gray" />
-              <TextInput style={{ flex: 1, marginLeft: 10 }} placeholder="Explore Fashion" value={search} onChangeText={setSearch} />
-            </View>
-            <TouchableOpacity style={{ backgroundColor: "#A2FF63", padding: 12, borderRadius: 15, marginLeft: 10 }}>
-              <IonIcons name="options-outline" size={24} color="black" />
-            </TouchableOpacity>
-          </View>
-
-          <View style={{ backgroundColor: "black", borderRadius: 20, marginTop: 20, flexDirection: "row", overflow: "hidden", padding: 20 }}>
-            <View style={{ flex: 1, justifyContent: "center" }}>
-              <Text style={{ color: "white", fontSize: 18, fontWeight: "bold" }}>Get your special sale up to 50%</Text>
-              <TouchableOpacity style={{ backgroundColor: "#A2FF63", padding: 10, borderRadius: 20, marginTop: 15, flexDirection: "row", alignItems: "center", alignSelf: "flex-start" }}>
-                <Text style={{ fontWeight: "bold", marginRight: 10 }}>Shop Now</Text>
-                <IonIcons name="arrow-up" size={16} color="black" />
-              </TouchableOpacity>
-            </View>
-            <Image source={{ uri: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80" }} style={{ width: 100, height: 120, borderRadius: 10 }} />
-          </View>
-
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 20 }}>
-            {categories.map((category) => (
-              <TouchableOpacity
-                key={category}
-                onPress={() => setSelectedCategory(category)}
-                style={{
-                  backgroundColor: selectedCategory === category ? "black" : "#F2F2F2",
-                  paddingHorizontal: 20,
-                  paddingVertical: 10,
-                  borderRadius: 20,
-                  marginRight: 10,
-                }}
-              >
-                <Text style={{ color: selectedCategory === category ? "white" : "black" }}>{category}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-
-          <View style={{ marginTop: 20 }} />
-        </View>
-      }
-    />
+        }
+      />
     </SafeScreen>
   );
 }
