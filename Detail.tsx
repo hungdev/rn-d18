@@ -61,7 +61,7 @@ export default function Detail() {
   const mainImage = images.find((img) => img.id === selectedImage)?.image || productImage;
 
   const onAddToCart = () => {
-    dispatch(addProduct(params));
+    dispatch(addProduct({ ...params, quantity: quantity }));
     navigation.getParent()?.navigate("Orders");
   };
 

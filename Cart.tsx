@@ -4,13 +4,17 @@ import IonIcons from "@react-native-vector-icons/ionicons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import SafeScreen from "./SafeScreen";
 import { useSelector, useDispatch } from "react-redux";
+import { changeQuantity } from "./store/productSlice";
 
 export default function Cart() {
   const insets = useSafeAreaInsets();
   const tabBarSpace = insets.bottom + 115;
   const checkoutBarHeight = 90;
   const [cartItems, setCartItems] = useState([]);
+  const dispatch = useDispatch();
   const products = useSelector((state: any) => state.product.products);
+
+  console.log("products", products);
 
   // const selectedItems = cartItems.filter((item) => item.selected);
   // const totalPrice = selectedItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -24,14 +28,8 @@ export default function Cart() {
     // setCartItems(cartItems.map((item) => ({ ...item, selected: !allSelected })));
   };
 
-  const updateQuantity = (id: number, change: number) => {
-    // setCartItems(
-    //   cartItems.map((item) => {
-    //     if (item.id !== id) return item;
-    //     const newQuantity = item.quantity + change;
-    //     return { ...item, quantity: newQuantity < 1 ? 1 : newQuantity };
-    //   })
-    // );
+  const updateQuantity = (id: number, quantity: number) => {
+    dispatch(changeQuantity({ id, quantity }));
   };
 
   const renderItem = ({ item }: { item: (typeof cartItems)[0] }) => (
@@ -62,13 +60,13 @@ export default function Cart() {
       </View>
 
       <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: "#F2F2F2", borderRadius: 20, padding: 5 }}>
-        {/* <TouchableOpacity onPress={() => updateQuantity(item?.id, -1)} style={{ paddingHorizontal: 10 }}>
+        <TouchableOpacity onPress={() => updateQuantity(item?.id, -1)} style={{ paddingHorizontal: 10 }}>
           <Text style={{ fontSize: 18, fontWeight: "bold" }}>-</Text>
         </TouchableOpacity>
         <Text style={{ marginHorizontal: 10, fontWeight: "bold" }}>{item?.quantity}</Text>
         <TouchableOpacity onPress={() => updateQuantity(item?.id, 1)} style={{ backgroundColor: "#A2FF63", width: 30, height: 30, borderRadius: 15, justifyContent: "center", alignItems: "center" }}>
           <Text style={{ fontSize: 18, fontWeight: "bold" }}>+</Text>
-        </TouchableOpacity> */}
+        </TouchableOpacity>
       </View>
     </View>
   );
